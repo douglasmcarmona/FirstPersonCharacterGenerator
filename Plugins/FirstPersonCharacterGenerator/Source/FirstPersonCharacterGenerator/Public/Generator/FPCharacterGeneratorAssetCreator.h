@@ -23,7 +23,7 @@ public:
 private:
 	UClass* GetClassFromHeaderPath(const FString& HeaderPath);
 	UBlueprint* GetBlueprint(const FFPCharacterGeneratorMetadata& Metadata, EClass Class);
-	
+	void SetupInputProperties(UBlueprint* Blueprint, const TMap<FString, UObject*>& Properties);
 	UInputAction* GetInputAction(const FString& AssetName, EInputActionValueType ValueType);	
 	UInputMappingContext* GetInputMappingContext(const FString& EntityName);
 };

@@ -9,6 +9,7 @@
 #include "InputEditorModule.h"
 #include "InputMappingContext.h"
 #include "Factories/BlueprintFactory.h"
+#include "Kismet2/BlueprintEditorUtils.h"
 #include "Types/FPCharacterGeneratorTypes.h"
 
 #define GET_ASSET_TOOLS() \
@@ -36,8 +37,14 @@ void UFPCharacterGeneratorAssetCreator::CreateAssets(const FFPCharacterGenerator
 	NegateMouseY->bY = true;
 	NegateMouseY->bZ = false;
 	MouseXY_Mapping.Modifiers.Add(NegateMouseY);
+	
 	GetBlueprint(Metadata, EClass::Character);
-	GetBlueprint(Metadata, EClass::PlayerController);		
+	UBlueprint* PlayerControllerBP = GetBlueprint(Metadata, EClass::PlayerController);
+	TMap<FString, UObject*> InputProperties;
+	InputProperties.Add("DefaultMappingContext", InputMappingContext);
+	InputProperties.Add("MoveAction", MoveAction);
+	InputProperties.Add("LookAroundAction", LookAroundAction);	
+	SetupInputProperties(PlayerControllerBP, InputProperties);
 }
 
 UClass* UFPCharacterGeneratorAssetCreator::GetClassFromHeaderPath(const FString& HeaderPath)
@@ -74,6 +81,22 @@ UBlueprint* UFPCharacterGeneratorAssetCreator::GetBlueprint(const FFPCharacterGe
 	return CastChecked<UBlueprint>(NewCharacterBP);
 }
 
+void UFPCharacterGeneratorAssetCreator::SetupInputProperties(UBlueprint* Blueprint, const TMap<FString, UObject*>& Properties)
+{
+	UObject* CDO = Blueprint->GeneratedClass->GetDefaultObject();
+	UClass* ParentClass = Blueprint->ParentClass;
+	
+	for (auto& Pair : Properties)
+	{
+		FProperty* Property = ParentClass->FindPropertyByName(*Pair.Key);
+		if (FObjectProperty* ObjectProperty = CastField<FObjectProperty>(Property))
+		{
+			ObjectProperty->SetPropertyValue_InContainer(CDO, Pair.Value);
+		}
+	}
+	FBlueprintEditorUtils::MarkBlueprintAsModified(Blueprint);
+}
+
 UInputAction* UFPCharacterGeneratorAssetCreator::GetInputAction(const FString& AssetName, EInputActionValueType ValueType)
 {
 	GET_ASSET_TOOLS()
@@ -87,10 +110,10 @@ UInputAction* UFPCharacterGeneratorAssetCreator::GetInputAction(const FString& A
 		Factory
 		);
 	
-	UInputAction* MoveAction = CastChecked<UInputAction>(NewInputAction);
-	MoveAction->ValueType = ValueType;
-	MoveAction->bTriggerWhenPaused = false;
-	return MoveAction;
+	UInputAction* InputAction = CastChecked<UInputAction>(NewInputAction);
+	InputAction->ValueType = ValueType;
+	InputAction->bTriggerWhenPaused = false;
+	return InputAction;
 }
 
 UInputMappingContext* UFPCharacterGeneratorAssetCreator::GetInputMappingContext(const FString& EntityName)
