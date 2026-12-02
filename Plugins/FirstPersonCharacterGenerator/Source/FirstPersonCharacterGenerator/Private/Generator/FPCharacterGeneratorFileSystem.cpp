@@ -16,3 +16,28 @@ bool UFPCharacterGeneratorFileSystem::SaveFile(const FString& FullFileName, cons
 
 	return FFileHelper::SaveStringToFile(FileContent, *FullFileName);
 }
+
+void UFPCharacterGeneratorFileSystem::AddEnhancedInputModule()
+{
+	const FString ProjectName = FApp::GetProjectName();
+
+	const FString BuildCsPath = FPaths::Combine(
+		FPaths::ProjectDir(),
+		TEXT("Source"),
+		ProjectName,
+		ProjectName + TEXT(".Build.cs")
+	);
+
+	FString Content;
+	if (FFileHelper::LoadFileToString(Content, *BuildCsPath))
+	{
+		if (!Content.Contains("EnhancedInput"))
+		{
+			const FString PrivateDependenciesString = "PrivateDependencyModuleNames.AddRange(new string[] {";
+			const int32 PrivateDependenciesStringStart = Content.Find(PrivateDependenciesString);
+			const int32 PrivateDependenciesStringEnd = Content.Find("}", ESearchCase::IgnoreCase, ESearchDir::FromStart, PrivateDependenciesStringStart);
+			Content.InsertAt(PrivateDependenciesStringEnd, "\"EnhancedInput\"");
+			FFileHelper::SaveStringToFile(Content, *BuildCsPath);
+		}
+	}	
+}

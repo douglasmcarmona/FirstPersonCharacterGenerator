@@ -17,4 +17,5 @@ class FIRSTPERSONCHARACTERGENERATOR_API UFPCharacterGeneratorFileSystem : public
 	
 public:
 	virtual bool SaveFile(const FString& FullFileName, const FString& FileContent) override;
+	virtual void AddEnhancedInputModule() override;
 };
