@@ -34,7 +34,7 @@ FString UFPCharacterGeneratorWidget::GetFullFilePath(const FString& EntityName, 
 		FileExtension = FFPCharacterGeneratorGlobals::SourceExtension;
 		break;
 		
-	default: break;		
+	default: break;
 	}
 	
 	return DefaultPath /= ClassString /= EntityName + ClassString + FileExtension;
@@ -44,6 +44,25 @@ bool UFPCharacterGeneratorWidget::ValidateEntityName(const FString& EntityName, 
 {
 	const TSet<FString> InvalidEntityNames = FSourceCodeNavigation::GetSourceFileDatabase().GetDisallowedHeaderNames();
 	const FModuleContextInfo& ModuleContextInfo = FFirstPersonCharacterGeneratorModule::Get().GetModuleContextInfo();
-	return GameProjectUtils::IsValidClassNameForCreation(EntityName, ModuleContextInfo, InvalidEntityNames, ErrorMessage);
+	const FString CharacterName = EntityName + FFPCharacterGeneratorGlobals::CharacterString;
 	
+	return GameProjectUtils::IsValidClassNameForCreation(CharacterName, ModuleContextInfo, InvalidEntityNames, ErrorMessage);		
+}
+
+FString UFPCharacterGeneratorWidget::GetExampleName() const
+{
+	const TSet<FString> InvalidEntityNames = FSourceCodeNavigation::GetSourceFileDatabase().GetDisallowedHeaderNames();
+	const FModuleContextInfo& ModuleContextInfo = FFirstPersonCharacterGeneratorModule::Get().GetModuleContextInfo();
+	FString ExampleEntity = DefaultEntityName;
+	FString CharacterName = DefaultEntityName + FFPCharacterGeneratorGlobals::CharacterString;
+	FText ErrorMessage;
+	int32 ExamplesUsed = 0;	
+	
+	while (!GameProjectUtils::IsValidClassNameForCreation(CharacterName, ModuleContextInfo, InvalidEntityNames, ErrorMessage))
+	{
+		ExampleEntity = FString::Printf(TEXT("%s%i"), *DefaultEntityName, ExamplesUsed);
+		CharacterName = ExampleEntity + FFPCharacterGeneratorGlobals::CharacterString;
+		++ExamplesUsed;
+	}
+	return ExampleEntity;
 }

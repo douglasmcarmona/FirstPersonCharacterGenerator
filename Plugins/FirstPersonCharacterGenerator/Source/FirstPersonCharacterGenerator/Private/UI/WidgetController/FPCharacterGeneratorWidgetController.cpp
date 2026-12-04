@@ -3,6 +3,7 @@
 #include "UI/WidgetController/FPCharacterGeneratorWidgetController.h"
 
 #include "FirstPersonCharacterGenerator.h"
+#include "ILiveCodingModule.h"
 #include "SourceCodeNavigation.h"
 #include "Interfaces/AssetCreatorInterface.h"
 #include "Interfaces/FileSystemInterface.h"
@@ -33,6 +34,8 @@ void UFPCharacterGeneratorWidgetController::CreateEntity(FFPCharacterGeneratorMe
 		FileSystem->SaveFile(File.FullFileName, File.FileContent);
 		AbsoluteFilePaths.Add(FileManager.ConvertToAbsolutePathForExternalAppForRead(*File.FullFileName));	
 	}
+	FileSystem->AddEnhancedInputModule();
+	
 	SlowTask.EnterProgressFrame(1.f, LOCTEXT("GenerateProjectFiles", "Updating project files..."));
 	ProjectReloader->GenerateProjectFiles();
 	
@@ -53,4 +56,16 @@ void UFPCharacterGeneratorWidgetController::CreateEntity(FFPCharacterGeneratorMe
 	}
 	SlowTask.EnterProgressFrame(1.f, LOCTEXT("CreateAssets", "Creating assets"));
 	AssetCreator->CreateAssets(Metadata);
+	OnEntityCreatedDelegate.Broadcast();
+}
+
+bool UFPCharacterGeneratorWidgetController::IsLiveCodingEnabled() const
+{
+	const ILiveCodingModule* LiveCoding = FModuleManager::GetModulePtr<ILiveCodingModule>(LIVE_CODING_MODULE_NAME);
+	return LiveCoding != nullptr && LiveCoding->IsEnabledForSession();
+}
+
+bool UFPCharacterGeneratorWidgetController::ProjectHasCodeFiles() const
+{
+	return GameProjectUtils::ProjectHasCodeFiles();
 }

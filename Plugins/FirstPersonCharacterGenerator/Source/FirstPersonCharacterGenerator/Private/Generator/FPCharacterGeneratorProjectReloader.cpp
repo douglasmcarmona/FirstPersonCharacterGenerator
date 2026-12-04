@@ -5,7 +5,6 @@
 
 #include "FirstPersonCharacterGenerator.h"
 #include "GameProjectUtils.h"
-#include "ILiveCodingModule.h"
 #include "SourceCodeNavigation.h"
 #include "Editor/EditorPerProjectUserSettings.h"
 #include "Misc/HotReloadInterface.h"
@@ -16,26 +15,6 @@ bool UFPCharacterGeneratorProjectReloader::ReloadProject(FText& ErrorMessage)
 {	
 	const bool bProjectHadCodeFiles = GameProjectUtils::ProjectHasCodeFiles();
 	const FModuleContextInfo ModuleInfo = FFirstPersonCharacterGeneratorModule::Get().GetModuleContextInfo();
-	
-#if WITH_LIVE_CODING
-	ILiveCodingModule* LiveCoding = FModuleManager::GetModulePtr<ILiveCodingModule>(LIVE_CODING_MODULE_NAME);
-	if (LiveCoding != nullptr && LiveCoding->IsEnabledForSession())
-	{
-		if (!bProjectHadCodeFiles)
-		{
-			FMessageDialog::Open(EAppMsgType::Ok, LOCTEXT("LiveCodingNoSources", "Project now includes sources, please close the editor and build from your IDE."));
-			return true;
-		}
-
-		if (LiveCoding->AutomaticallyCompileNewClasses())
-		{
-			LiveCoding->Compile(ELiveCodingCompileFlags::None, nullptr);
-			// OutReloadStatus = EReloadStatus::Reloaded;
-		}
-		UE_LOG(LogTemp, Display, TEXT("Live coding succeeded"))
-		return true; //EAddCodeToProjectResult::Succeeded;
-	}
-#endif
 
 	if (!bProjectHadCodeFiles)
 	{

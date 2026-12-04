@@ -22,4 +22,5 @@ class FIRSTPERSONCHARACTERGENERATOR_API IFileSystemInterface
 	
 public:
 	virtual bool SaveFile(const FString& FullFileName, const FString& FileContent) = 0;
+	virtual void AddEnhancedInputModule() = 0;
 };
