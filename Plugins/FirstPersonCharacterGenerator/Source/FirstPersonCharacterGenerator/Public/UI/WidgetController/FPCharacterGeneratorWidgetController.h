@@ -7,9 +7,8 @@
 #include "Types/FPCharacterGeneratorTypes.h"
 #include "FPCharacterGeneratorWidgetController.generated.h"
 
-/**
- * 
- */
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEntityCreatedSignature);
+
 UCLASS(Blueprintable, BlueprintType)
 class FIRSTPERSONCHARACTERGENERATOR_API UFPCharacterGeneratorWidgetController : public UObject
 {
@@ -24,4 +23,7 @@ public:
 	
 	UFUNCTION(BlueprintPure, Category="First person character generator")
 	bool ProjectHasCodeFiles() const;
+	
+	UPROPERTY(BlueprintAssignable)
+	FOnEntityCreatedSignature OnEntityCreatedDelegate;
 };

@@ -56,6 +56,7 @@ void UFPCharacterGeneratorWidgetController::CreateEntity(FFPCharacterGeneratorMe
 	}
 	SlowTask.EnterProgressFrame(1.f, LOCTEXT("CreateAssets", "Creating assets"));
 	AssetCreator->CreateAssets(Metadata);
+	OnEntityCreatedDelegate.Broadcast();
 }
 
 bool UFPCharacterGeneratorWidgetController::IsLiveCodingEnabled() const

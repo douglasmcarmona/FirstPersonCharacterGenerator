@@ -28,6 +28,9 @@ protected:
 	UFUNCTION(BlueprintCallable, Category="First person character generator")
 	bool ValidateEntityName(const FString& EntityName, FText& ErrorMessage);
 	
+	UFUNCTION(BlueprintPure, Category="First person character generator")
+	FString GetExampleName() const;
+	
 	/**
 	 * Initial header path. Defaults to MainModule/Public
 	 */

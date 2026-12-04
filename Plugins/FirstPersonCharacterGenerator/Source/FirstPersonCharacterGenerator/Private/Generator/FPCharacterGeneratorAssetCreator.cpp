@@ -18,8 +18,12 @@
 
 void UFPCharacterGeneratorAssetCreator::CreateAssets(const FFPCharacterGeneratorMetadata& Metadata)
 {
-	UInputAction* MoveAction = GetInputAction(TEXT("IA_Move"), EInputActionValueType::Axis2D);
-	UInputAction* LookAroundAction = GetInputAction(TEXT("IA_Look"), EInputActionValueType::Axis2D);
+	UInputAction* MoveAction = GetInputAction(
+		FString::Printf(TEXT("IA_Move_%s"), *Metadata.EntityName),
+		EInputActionValueType::Axis2D);
+	UInputAction* LookAroundAction = GetInputAction(
+		FString::Printf(TEXT("IA_LookAround_%s"), *Metadata.EntityName),
+		EInputActionValueType::Axis2D);
 	UInputMappingContext* InputMappingContext = GetInputMappingContext(Metadata.EntityName);
 	
 	InputMappingContext->Modify();
@@ -43,7 +47,7 @@ void UFPCharacterGeneratorAssetCreator::CreateAssets(const FFPCharacterGenerator
 	TMap<FString, UObject*> InputProperties;
 	InputProperties.Add("DefaultMappingContext", InputMappingContext);
 	InputProperties.Add("MoveAction", MoveAction);
-	InputProperties.Add("LookAroundAction", LookAroundAction);	
+	InputProperties.Add("LookAroundAction", LookAroundAction);
 	SetupInputProperties(PlayerControllerBP, InputProperties);
 }
 
